@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pageTitle">DiaLog - Корпоративная система</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            /* Светлая тема */
+            --bg-base: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --bg-input: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --border: rgba(15, 23, 42, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+
+        [data-theme="dark"] {
+            /* Темная тема */
+            --bg-base: #09090b;
+            --bg-card: rgba(24, 24, 27, 0.6);
+            --bg-input: rgba(39, 39, 42, 0.8);
+            --text-main: #f8fafc;
+            --text-muted: #a1a1aa;
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* Фоновое свечение */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%; left: -10%; width: 60%; height: 60%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+            transition: background 0.4s ease;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%; right: -10%; width: 60%; height: 60%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+        }
+
+        /* Навигация */
+        .navbar {
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-controls { display: flex; align-items: center; gap: 16px; }
+
+        .time-badge {
+            font-size: 13px; font-weight: 600; color: var(--text-muted);
+            padding: 8px 16px; border-radius: 20px;
+            background: var(--bg-input); border: 1px solid var(--border);
+        }
+
+        .ui-select {
+            appearance: none;
+            padding: 8px 36px 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer; outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px;
+        }
+
+        .btn-icon {
+            background: var(--bg-input); border: 1px solid var(--border);
+            width: 38px; height: 38px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 16px; color: var(--text-main);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn-icon:hover { transform: scale(1.05); }
+
+        /* Контент */
+        .container {
+            flex: 1; padding: 40px 20px;
+            width: 100%; max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Эффект матового стекла для панелей */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+        .subtitle { color: var(--text-muted); font-size: 15px; margin-bottom: 32px; }
+
+        /* Логин */
+        #loginSection { max-width: 420px; margin: 60px auto; text-align: center; }
+        .login-hint {
+            text-align: left; background: var(--bg-input); padding: 16px;
+            border-radius: var(--radius-md); border: 1px solid var(--border);
+            font-size: 13px; color: var(--text-muted); margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        .login-hint b { color: var(--text-main); }
+
+        .input-wrapper { text-align: left; margin-bottom: 16px; }
+        .input-wrapper label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .ui-input-text {
+            width: 100%; padding: 14px 16px; font-size: 15px;
+            background: var(--bg-input); color: var(--text-main);
+            border: 1px solid var(--border); border-radius: var(--radius-md);
+            font-family: inherit; transition: all 0.2s;
+        }
+        .ui-input-text:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-glow); }
+
+        .btn-primary {
+            width: 100%; padding: 14px 24px; font-size: 15px; font-weight: 600;
+            color: #fff; background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            border: none; border-radius: var(--radius-md); cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-outline {
+            width: auto; padding: 10px 20px; font-size: 14px; font-weight: 600;
+            color: var(--text-muted); background: transparent;
+            border: 1px solid var(--border); border-radius: var(--radius-md);
+            cursor: pointer; transition: all 0.2s; margin-top: 24px; display: inline-block;
+        }
+        .btn-outline:hover { color: var(--text-main); background: var(--bg-input); }
+
+        /* Табы (Сегментированный контрол) */
+        .segment-control {
+            display: inline-flex; background: var(--bg-input);
+            padding: 4px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); margin-bottom: 32px;
+        }
+        .segment-btn {
+            padding: 8px 24px; font-size: 14px; font-weight: 600;
+            color: var(--text-muted); background: transparent; border: none;
+            border-radius: 6px; cursor: pointer; transition: all 0.2s;
+        }
+        .segment-btn.active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        
+        .tab-content { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .tab-content.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Дашборд: Сетка */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .widget {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+        }
+
+        /* График */
+        .chart-wrapper { height: 300px; width: 100%; }
+
+        /* Таблицы */
+        .table-wrapper {
+            background: var(--bg-input); border: 1px solid var(--border);
+            border-radius: var(--radius-md); overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        td { font-size: 14px; font-weight: 500; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--bg-base); }
+
+        /* Списки встреч */
+        .meeting-list { list-style: none; }
+        .meeting-list li {
+            padding: 16px 0; border-bottom: 1px solid var(--border);
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .meeting-list li:last-child { border-bottom: none; padding-bottom: 0; }
+        .meeting-time { font-size: 12px; font-weight: 700; color: var(--primary); }
+        .meeting-topic { font-size: 14px; font-weight: 500; }
+
+        /* Формы управления */
+        .management-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;
+        }
+
+        .status-badge {
+            padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+            border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main);
+        }
+
+        .status-select {
+            appearance: none; padding: 6px 30px 6px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600; border: 1px solid var(--border);
+            background-color: var(--bg-base); color: var(--text-main); cursor: pointer; outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 10px center; background-size: 12px;
+        }
+        
+        .msg { font-size: 13px; font-weight: 600; text-align: center; margin-top: 12px; min-height: 18px; }
+        .msg.error { color: var(--danger); }
+        .msg.success { color: var(--success); }
+        .empty-state { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
+
+        #bossDashboard, #employeeDashboard { display: none; }
+
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .navbar { padding: 16px 20px; }
+            .time-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <span data-i18n="systemName">DiaLog</span>
+        </div>
+        <div class="nav-controls">
+            <div class="time-badge" id="datetime">--:--:--</div>
+            <select class="ui-select" id="langSelect" onchange="changeLanguage()">
+                <option value="ru">Русский (RU)</option>
+                <option value="en">English (EN)</option>
+                <option value="zh">中文 (ZH)</option>
+                <option value="es">Español (ES)</option>
+                <option value="fr">Français (FR)</option>
+                <option value="de">Deutsch (DE)</option>
+                <option value="uk">Українська (UK)</option>
+                <option value="be">Беларуская (BE)</option>
+                <option value="kk">Қазақша (KK)</option>
+                <option value="uz">O'zbekcha (UZ)</option>
+                <option value="tr">Türkçe (TR)</option>
+                <option value="ja">日本語 (JA)</option>
+            </select>
+            <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">☀️</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- ЛОГИН -->
+        <div id="loginSection" class="glass-panel">
+            <h1 data-i18n="loginTitle">Вход в систему</h1>
+            <p class="subtitle" data-i18n="loginSub">Авторизуйтесь для доступа к порталу</p>
+            
+            <div class="login-hint">
+                <b data-i18n="availableAccs">Тестовые аккаунты (пароль 123):</b><br>
+                💼 <span data-i18n="roleBoss">Руководитель</span>: <b>boss</b><br>
+                🛡️ <span data-i18n="roleAdmin">Администратор</span>: <b>admin</b><br>
+                💻 <span data-i18n="roleEmp">Сотрудник</span>: <b>employee</b>
+            </div>
+
+            <div class="input-wrapper">
+                <label data-i18n="lblLogin">Логин</label>
+                <input type="text" id="loginInput" class="ui-input-text" placeholder="boss">
+            </div>
+            <div class="input-wrapper">
+                <label data-i18n="lblPassword">Пароль</label>
+                <input type="password" id="passwordInput" class="ui-input-text" placeholder="••••••">
+            </div>
+            <button class="btn-primary" onclick="login()" data-i18n="btnEnter">Войти в аккаунт</button>
+            <div id="loginError" class="msg error"></div>
+        </div>
+
+        <!-- ДАШБОРД БОССА -->
+        <div id="bossDashboard">
+            <div class="glass-panel">
+                <h1 id="panelTitle">Панель управления</h1>
+                <p class="subtitle" id="welcomeMessage"></p>
+                
+                <div class="segment-control">
+                    <button class="segment-btn active" onclick="switchTab('boss-overview', this, 'boss-tab')" data-i18n="tabOverview">Обзор данных</button>
+                    <button class="segment-btn" onclick="switchTab('boss-management', this, 'boss-tab')" data-i18n="tabManagement">Инструменты управления</button>
+                </div>
+
+                <!-- Вкладка: Обзор -->
+                <div id="boss-overview" class="tab-content boss-tab active">
+                    <div class="dashboard-grid">
+                        <div class="widget">
+                            <h2 data-i18n="statsTitle">Статистика продуктивности</h2>
+                            <div class="chart-wrapper">
+                                <canvas id="productivityChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="widget">
+                            <h2 data-i18n="meetingsTitle">Ближайшие совещания</h2>
+                            <ul id="meetingListBoss" class="meeting-list">
+                                <li class="empty-state" data-i18n="loading">Загрузка...</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="widget">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin: 0;" data-i18n="thTasksDone">Выполненные задачи</h2>
+                            <button class="btn-outline" style="margin: 0; padding: 6px 14px;" onclick="fetchStats()" data-i18n="btnRefresh">Обновить</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="statsTable">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thEmployee">Сотрудник</th>
+                                        <th data-i18n="thTasksDone">Выполнено</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="errorMessage" class="msg error"></div>
+                    </div>
+                </div>
+
+                <!-- Вкладка: Управление -->
+                <div id="boss-management" class="tab-content boss-tab">
+                    <div class="management-grid">
+                        <div class="widget">
+                            <h2 data-i18n="titleAssignTask">Назначить задачу</h2>
+                            <div class="input-wrapper">
+                                <label>Название задачи</label>
+                                <input type="text" id="newTaskTitle" class="ui-input-text" placeholder="Введите суть задачи">
+                            </div>
+                            <div class="input-wrapper">
+                                <label>ID Сотрудника</label>
+                                <input type="number" id="newTaskEmpId" class="ui-input-text" placeholder="Например, 3">
+                            </div>
+                            <button class="btn-primary" onclick="assignTask()" data-i18n="btnAssignTask">Назначить</button>
+                            <div id="taskMessage" class="msg"></div>
+                        </div>
+
+                        <div class="widget">
+                            <h2 data-i18n="titleSalary">Изменить зарплату</h2>
+                            <div class="input-wrapper">
+                                <label>ID Сотрудника</label>
+                                <input type="number" id="salaryEmpId" class="ui-input-text" placeholder="Например, 3">
+                            </div>
+                            <div class="input-wrapper">
+                                <label>Сумма</label>
+                                <input type="number" id="salaryAmount" class="ui-input-text" placeholder="Новая зарплата">
+                            </div>
+                            <button class="btn-primary" onclick="updateSalary()" data-i18n="btnSaveSalary">Обновить базу</button>
+                            <div id="salaryMessage" class="msg"></div>
+                        </div>
+
+                        <div class="widget">
+                            <h2 data-i18n="titleMeeting">Запланировать встречу</h2>
+                            <div class="input-wrapper">
+                                <label>Тема совещания</label>
+                                <input type="text" id="meetingTopic" class="ui-input-text" placeholder="Укажите тему">
+                            </div>
+                            <div class="input-wrapper">
+                                <label>Дата и время</label>
+                                <input type="datetime-local" id="meetingTime" class="ui-input-text">
+                            </div>
+                            <button class="btn-primary" onclick="createMeeting()" data-i18n="btnCreateMeeting">Создать событие</button>
+                            <div id="meetingMessage" class="msg"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center;"><button class="btn-outline" onclick="logout()" data-i18n="btnLogout">Завершить сеанс</button></div>
+            </div>
+        </div>
+
+        <!-- ДАШБОРД СОТРУДНИКА -->
+        <div id="employeeDashboard">
+            <div class="glass-panel">
+                <h1 data-i18n="empDashboardTitle">Рабочее пространство</h1>
+                <p class="subtitle" id="employeeInfo" data-i18n="loading">Загрузка профиля...</p>
+                
+                <div class="segment-control">
+                    <button class="segment-btn active" onclick="switchTab('emp-tasks', this, 'emp-tab')" data-i18n="tabTasks">Мои задачи</button>
+                    <button class="segment-btn" onclick="switchTab('emp-meetings', this, 'emp-tab')" data-i18n="tabMeetings">Календарь встреч</button>
+                </div>
+
+                <div id="emp-tasks" class="tab-content emp-tab active">
+                    <div class="widget">
+                        <h2 data-i18n="myTasks">Канбан-доска</h2>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thTask">Задача</th>
+                                        <th data-i18n="thStatus">Статус выполнения</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employeeTaskBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="emp-meetings" class="tab-content emp-tab">
+                    <div class="widget">
+                        <h2 data-i18n="meetingsTitle">Запланированные события</h2>
+                        <ul id="meetingListEmp" class="meeting-list"></ul>
+                    </div>
+                </div>
+
+                <div style="text-align: center;"><button class="btn-outline" onclick="logout()" data-i18n="btnLogout">Завершить сеанс</button></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUserId = null;
+        let currentUserRole = null;
+        let currentUserName = null;
+        
+        let prodChart = null;
+        let lastStatsData = [];
+
+        // Локализация
+        const i18n = {
+            ru: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Корпоративная система", loginTitle: "Вход в систему", loginSub: "Авторизуйтесь для доступа к порталу",
+                availableAccs: "Тестовые аккаунты (пароль 123):", roleBoss: "Руководитель", roleAdmin: "Администратор", roleEmp: "Сотрудник",
+                lblLogin: "Логин", lblPassword: "Пароль", btnEnter: "Войти в аккаунт", thEmployee: "Сотрудник", 
+                thTasksDone: "Выполнено", loading: "Загрузка...", btnRefresh: "Обновить", 
+                titleSalary: "Изменить зарплату", btnSaveSalary: "Обновить базу", titleMeeting: "Запланировать встречу", 
+                btnCreateMeeting: "Создать событие", btnLogout: "Завершить сеанс", empDashboardTitle: "Рабочее пространство",
+                myTasks: "Канбан-доска", thTask: "Задача", thStatus: "Статус выполнения", 
+                errAuth: "Неверные учетные данные!", errFill: "Заполните все поля", errConn: "Ошибка сервера", 
+                noData: "Нет записей", meetingsTitle: "Ближайшие совещания", noMeetings: "Событий не найдено",
+                statsTitle: "Статистика продуктивности", panelTitleMsg: "Панель управления",
+                titleAssignTask: "Назначить задачу", btnAssignTask: "Назначить", chartLabel: "Закрытые задачи",
+                tabOverview: "Обзор данных", tabManagement: "Инструменты управления", tabTasks: "Мои задачи", tabMeetings: "Календарь встреч"
+            },
+            en: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Corporate System", loginTitle: "Sign In", loginSub: "Authenticate to access the portal",
+                availableAccs: "Test accounts (pass: 123):", roleBoss: "Manager", roleAdmin: "Admin", roleEmp: "Employee",
+                lblLogin: "Username", lblPassword: "Password", btnEnter: "Sign In", thEmployee: "Employee", 
+                thTasksDone: "Completed", loading: "Loading...", btnRefresh: "Refresh", 
+                titleSalary: "Update Salary", btnSaveSalary: "Update DB", titleMeeting: "Schedule Meeting", 
+                btnCreateMeeting: "Create Event", btnLogout: "End Session", empDashboardTitle: "Workspace",
+                myTasks: "Kanban Board", thTask: "Task", thStatus: "Execution Status", 
+                errAuth: "Invalid credentials!", errFill: "Fill all fields", errConn: "Server error", 
+                noData: "No records", meetingsTitle: "Upcoming Meetings", noMeetings: "No events found",
+                statsTitle: "Productivity Stats", panelTitleMsg: "Management Panel",
+                titleAssignTask: "Assign Task", btnAssignTask: "Assign", chartLabel: "Closed Tasks",
+                tabOverview: "Data Overview", tabManagement: "Management Tools", tabTasks: "My Tasks", tabMeetings: "Meeting Calendar"
+            },
+            zh: {
+                systemName: "DiaLog", pageTitle: "DiaLog - 企业系统", loginTitle: "登录", loginSub: "验证以访问门户",
+                availableAccs: "测试帐户 (密码 123):", roleBoss: "经理", roleAdmin: "管理员", roleEmp: "员工",
+                lblLogin: "用户名", lblPassword: "密码", btnEnter: "登录帐户", thEmployee: "员工", 
+                thTasksDone: "已完成", loading: "加载中...", btnRefresh: "刷新", 
+                titleSalary: "更新薪水", btnSaveSalary: "更新数据库", titleMeeting: "安排会议", 
+                btnCreateMeeting: "创建活动", btnLogout: "结束会话", empDashboardTitle: "工作区",
+                myTasks: "看板", thTask: "任务", thStatus: "执行状态", 
+                errAuth: "凭据无效！", errFill: "填写所有字段", errConn: "服务器错误", 
+                noData: "没有记录", meetingsTitle: "即将召开的会议", noMeetings: "未找到活动",
+                statsTitle: "生产力统计", panelTitleMsg: "管理面板",
+                titleAssignTask: "分配任务", btnAssignTask: "分配", chartLabel: "已完成的任务",
+                tabOverview: "数据概览", tabManagement: "管理工具", tabTasks: "我的任务", tabMeetings: "会议日历"
+            },
+            es: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Sistema Corporativo", loginTitle: "Iniciar Sesión", loginSub: "Autentíquese para acceder",
+                availableAccs: "Cuentas de prueba (clave 123):", roleBoss: "Gerente", roleAdmin: "Admin", roleEmp: "Empleado",
+                lblLogin: "Usuario", lblPassword: "Contraseña", btnEnter: "Entrar", thEmployee: "Empleado", 
+                thTasksDone: "Completado", loading: "Cargando...", btnRefresh: "Actualizar", 
+                titleSalary: "Actualizar Salario", btnSaveSalary: "Actualizar BD", titleMeeting: "Programar Reunión", 
+                btnCreateMeeting: "Crear Evento", btnLogout: "Finalizar Sesión", empDashboardTitle: "Espacio de trabajo",
+                myTasks: "Tablero Kanban", thTask: "Tarea", thStatus: "Estado de ejecución", 
+                errAuth: "¡Credenciales no válidas!", errFill: "Llene todos los campos", errConn: "Error del servidor", 
+                noData: "Sin registros", meetingsTitle: "Próximas Reuniones", noMeetings: "No se encontraron eventos",
+                statsTitle: "Estadísticas de Productividad", panelTitleMsg: "Panel de Gestión",
+                titleAssignTask: "Asignar Tarea", btnAssignTask: "Asignar", chartLabel: "Tareas cerradas",
+                tabOverview: "Resumen de datos", tabManagement: "Herramientas de gestión", tabTasks: "Mis Tareas", tabMeetings: "Calendario"
+            },
+            fr: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Système d'entreprise", loginTitle: "Connexion", loginSub: "Authentifiez-vous pour accéder",
+                availableAccs: "Comptes de test (pass 123):", roleBoss: "Manager", roleAdmin: "Admin", roleEmp: "Employé",
+                lblLogin: "Identifiant", lblPassword: "Mot de passe", btnEnter: "Se connecter", thEmployee: "Employé",
+                thTasksDone: "Terminé", loading: "Chargement...", btnRefresh: "Actualiser",
+                titleSalary: "Modifier le salaire", btnSaveSalary: "Mettre à jour", titleMeeting: "Planifier une réunion",
+                btnCreateMeeting: "Créer l'événement", btnLogout: "Fin de session", empDashboardTitle: "Espace de travail",
+                myTasks: "Tableau Kanban", thTask: "Tâche", thStatus: "Statut d'exécution",
+                errAuth: "Identifiants invalides!", errFill: "Remplissez tous les champs", errConn: "Erreur serveur",
+                noData: "Aucun enregistrement", meetingsTitle: "Réunions à venir", noMeetings: "Aucun événement",
+                statsTitle: "Statistiques", panelTitleMsg: "Panneau de gestion",
+                titleAssignTask: "Assigner une tâche", btnAssignTask: "Assigner", chartLabel: "Tâches fermées",
+                tabOverview: "Aperçu des données", tabManagement: "Outils de gestion", tabTasks: "Mes tâches", tabMeetings: "Calendrier"
+            },
+            de: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Unternehmenssystem", loginTitle: "Anmelden", loginSub: "Authentifizieren für den Zugriff",
+                availableAccs: "Testkonten (pass 123):", roleBoss: "Manager", roleAdmin: "Admin", roleEmp: "Mitarbeiter",
+                lblLogin: "Benutzer", lblPassword: "Passwort", btnEnter: "Anmelden", thEmployee: "Mitarbeiter",
+                thTasksDone: "Abgeschlossen", loading: "Laden...", btnRefresh: "Aktualisieren",
+                titleSalary: "Gehalt ändern", btnSaveSalary: "DB updaten", titleMeeting: "Meeting planen",
+                btnCreateMeeting: "Event erstellen", btnLogout: "Sitzung beenden", empDashboardTitle: "Arbeitsbereich",
+                myTasks: "Kanban-Board", thTask: "Aufgabe", thStatus: "Ausführungsstatus",
+                errAuth: "Ungültige Daten!", errFill: "Alle Felder ausfüllen", errConn: "Serverfehler",
+                noData: "Keine Einträge", meetingsTitle: "Anstehende Meetings", noMeetings: "Keine Events",
+                statsTitle: "Produktivität", panelTitleMsg: "Management-Panel",
+                titleAssignTask: "Aufgabe zuweisen", btnAssignTask: "Zuweisen", chartLabel: "Geschlossene Aufgaben",
+                tabOverview: "Datenübersicht", tabManagement: "Management-Tools", tabTasks: "Meine Aufgaben", tabMeetings: "Kalender"
+            },
+            uk: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Корпоративна система", loginTitle: "Вхід", loginSub: "Авторизуйтесь для доступу",
+                availableAccs: "Тестові акаунти (пароль 123):", roleBoss: "Керівник", roleAdmin: "Адмін", roleEmp: "Співробітник",
+                lblLogin: "Логін", lblPassword: "Пароль", btnEnter: "Увійти", thEmployee: "Співробітник",
+                thTasksDone: "Виконано", loading: "Завантаження...", btnRefresh: "Оновити",
+                titleSalary: "Змінити зарплату", btnSaveSalary: "Оновити БД", titleMeeting: "Запланувати зустріч",
+                btnCreateMeeting: "Створити подію", btnLogout: "Завершити сеанс", empDashboardTitle: "Робочий простір",
+                myTasks: "Канбан-дошка", thTask: "Завдання", thStatus: "Статус виконання",
+                errAuth: "Невірні дані!", errFill: "Заповніть всі поля", errConn: "Помилка сервера",
+                noData: "Немає записів", meetingsTitle: "Найближчі наради", noMeetings: "Подій не знайдено",
+                statsTitle: "Статистика", panelTitleMsg: "Панель управління",
+                titleAssignTask: "Призначити завдання", btnAssignTask: "Призначити", chartLabel: "Закриті завдання",
+                tabOverview: "Огляд даних", tabManagement: "Інструменти управління", tabTasks: "Мої завдання", tabMeetings: "Календар"
+            },
+            be: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Карпаратыўная сістэма", loginTitle: "Уваход", loginSub: "Аўтарызуйцеся для доступу",
+                availableAccs: "Тэставыя акаўнты (пароль 123):", roleBoss: "Кіраўнік", roleAdmin: "Адмін", roleEmp: "Супрацоўнік",
+                lblLogin: "Лагін", lblPassword: "Пароль", btnEnter: "Увайсці", thEmployee: "Супрацоўнік",
+                thTasksDone: "Выканана", loading: "Загрузка...", btnRefresh: "Абнавіць",
+                titleSalary: "Змяніць заробак", btnSaveSalary: "Абнавіць БД", titleMeeting: "Запланаваць сустрэчу",
+                btnCreateMeeting: "Стварыць падзею", btnLogout: "Завяршыць сеанс", empDashboardTitle: "Рабочая прастора",
+                myTasks: "Канбан-дошка", thTask: "Задача", thStatus: "Статус выканання",
+                errAuth: "Няслушныя дадзеныя!", errFill: "Запоўніце ўсе палі", errConn: "Памылка сервера",
+                noData: "Няма запісаў", meetingsTitle: "Бліжэйшыя нарады", noMeetings: "Падзей не знойдзена",
+                statsTitle: "Статыстыка", panelTitleMsg: "Панэль кіравання",
+                titleAssignTask: "Прызначыць задачу", btnAssignTask: "Прызначыць", chartLabel: "Закрытыя задачы",
+                tabOverview: "Агляд дадзеных", tabManagement: "Інструменты", tabTasks: "Мае задачы", tabMeetings: "Каляндар"
+            },
+            kk: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Корпоративтік жүйе", loginTitle: "Кіру", loginSub: "Кіру үшін авторизациядан өтіңіз",
+                availableAccs: "Тесттік аккаунттар (құпия сөз 123):", roleBoss: "Басшы", roleAdmin: "Админ", roleEmp: "Қызметкер",
+                lblLogin: "Логин", lblPassword: "Құпия сөз", btnEnter: "Кіру", thEmployee: "Қызметкер",
+                thTasksDone: "Аяқталды", loading: "Жүктелуде...", btnRefresh: "Жаңарту",
+                titleSalary: "Жалақыны өзгерту", btnSaveSalary: "ДҚ жаңарту", titleMeeting: "Жиналысты жоспарлау",
+                btnCreateMeeting: "Оқиға құру", btnLogout: "Сеансты аяқтау", empDashboardTitle: "Жұмыс кеңістігі",
+                myTasks: "Канбан тақтасы", thTask: "Тапсырма", thStatus: "Орындалу күйі",
+                errAuth: "Қате мәліметтер!", errFill: "Барлық өрістерді толтырыңыз", errConn: "Сервер қатесі",
+                noData: "Жазбалар жоқ", meetingsTitle: "Алдағы жиналыстар", noMeetings: "Оқиғалар табылмады",
+                statsTitle: "Статистика", panelTitleMsg: "Басқару тақтасы",
+                titleAssignTask: "Тапсырма тағайындау", btnAssignTask: "Тағайындау", chartLabel: "Жабылған тапсырмалар",
+                tabOverview: "Деректерді шолу", tabManagement: "Басқару құралдары", tabTasks: "Менің тапсырмаларым", tabMeetings: "Күнтізбе"
+            },
+            uz: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Korporativ tizim", loginTitle: "Tizimga kirish", loginSub: "Portalga kirish uchun avtorizatsiyadan o'ting",
+                availableAccs: "Test hisoblari (parol 123):", roleBoss: "Boshliq", roleAdmin: "Admin", roleEmp: "Xodim",
+                lblLogin: "Login", lblPassword: "Parol", btnEnter: "Kirish", thEmployee: "Xodim",
+                thTasksDone: "Bajarildi", loading: "Yuklanmoqda...", btnRefresh: "Yangilash",
+                titleSalary: "Maoshni o'zgartirish", btnSaveSalary: "MB yangilash", titleMeeting: "Uchrashuv belgilash",
+                btnCreateMeeting: "Hodisa yaratish", btnLogout: "Chiqish", empDashboardTitle: "Ish maydoni",
+                myTasks: "Kanban taxtasi", thTask: "Vazifa", thStatus: "Holat",
+                errAuth: "Noto'g'ri ma'lumotlar!", errFill: "Barcha maydonlarni to'ldiring", errConn: "Server xatosi",
+                noData: "Yozuvlar yo'q", meetingsTitle: "Kelgusi uchrashuvlar", noMeetings: "Hodisalar topilmadi",
+                statsTitle: "Statistika", panelTitleMsg: "Boshqaruv paneli",
+                titleAssignTask: "Vazifa berish", btnAssignTask: "Tayinlash", chartLabel: "Yopilgan vazifalar",
+                tabOverview: "Ma'lumotlar sharhi", tabManagement: "Boshqaruv vositalari", tabTasks: "Mening vazifalarim", tabMeetings: "Taqvim"
+            },
+            tr: {
+                systemName: "DiaLog", pageTitle: "DiaLog - Kurumsal Sistem", loginTitle: "Giriş Yap", loginSub: "Erişim için kimlik doğrulayın",
+                availableAccs: "Test hesapları (şifre 123):", roleBoss: "Yönetici", roleAdmin: "Admin", roleEmp: "Çalışan",
+                lblLogin: "Kullanıcı", lblPassword: "Şifre", btnEnter: "Giriş Yap", thEmployee: "Çalışan",
+                thTasksDone: "Tamamlandı", loading: "Yükleniyor...", btnRefresh: "Yenile",
+                titleSalary: "Maaşı Güncelle", btnSaveSalary: "VT Güncelle", titleMeeting: "Toplantı Planla",
+                btnCreateMeeting: "Olay Oluştur", btnLogout: "Oturumu Kapat", empDashboardTitle: "Çalışma Alanı",
+                myTasks: "Kanban Panosu", thTask: "Görev", thStatus: "Durum",
+                errAuth: "Geçersiz bilgiler!", errFill: "Tüm alanları doldurun", errConn: "Sunucu hatası",
+                noData: "Kayıt yok", meetingsTitle: "Yaklaşan Toplantılar", noMeetings: "Olay bulunamadı",
+                statsTitle: "İstatistikler", panelTitleMsg: "Yönetim Paneli",
+                titleAssignTask: "Görev Ata", btnAssignTask: "Ata", chartLabel: "Kapanan görevler",
+                tabOverview: "Veri Özeti", tabManagement: "Yönetim Araçları", tabTasks: "Görevlerim", tabMeetings: "Takvim"
+            },
+            ja: {
+                systemName: "DiaLog", pageTitle: "DiaLog - 企業システム", loginTitle: "ログイン", loginSub: "アクセスするために認証してください",
+                availableAccs: "テストアカウント (パス 123):", roleBoss: "マネージャー", roleAdmin: "管理者", roleEmp: "従業員",
+                lblLogin: "ユーザー", lblPassword: "パスワード", btnEnter: "サインイン", thEmployee: "従業員",
+                thTasksDone: "完了", loading: "読み込み中...", btnRefresh: "更新",
+                titleSalary: "給与の更新", btnSaveSalary: "DB更新", titleMeeting: "会議のスケジュール",
+                btnCreateMeeting: "イベント作成", btnLogout: "セッション終了", empDashboardTitle: "ワークスペース",
+                myTasks: "カンバンボード", thTask: "タスク", thStatus: "ステータス",
+                errAuth: "無効な資格情報です!", errFill: "全ての項目を入力", errConn: "サーバーエラー",
+                noData: "記録なし", meetingsTitle: "今後の会議", noMeetings: "イベントが見つかりません",
+                statsTitle: "統計", panelTitleMsg: "管理パネル",
+                titleAssignTask: "タスク割り当て", btnAssignTask: "割り当てる", chartLabel: "完了したタスク",
+                tabOverview: "データ概要", tabManagement: "管理ツール", tabTasks: "私のタスク", tabMeetings: "カレンダー"
+            }
+        };
+        
+        let currentLang = 'ru';
+
+        function t(key) { return i18n[currentLang] && i18n[currentLang][key] ? i18n[currentLang][key] : (i18n['ru'][key] || key); }
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelect').value;
+            if(!i18n[currentLang]) currentLang = 'ru'; 
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.innerHTML = t(key);
+            });
+            if(currentUserName) {
+                const welcomeMsg = currentLang === 'ru' ? `Добро пожаловать, ${currentUserName}!` : `Welcome, ${currentUserName}!`;
+                if(document.getElementById('welcomeMessage')) document.getElementById('welcomeMessage').textContent = welcomeMsg;
+            }
+            fetchMeetings();
+            if (lastStatsData.length > 0) renderChart(lastStatsData); 
+        }
+
+        function getLocaleStr() {
+            switch(currentLang) {
+                case 'be': return 'ru-BY'; case 'kk': return 'kk-KZ'; case 'uk': return 'uk-UA';
+                case 'uz': return 'uz-UZ'; default: return currentLang;
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('datetime').textContent = now.toLocaleDateString(getLocaleStr(), { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit', second:'2-digit' });
+        }
+        setInterval(updateTime, 1000); updateTime();
+
+        function toggleTheme() {
+            const body = document.documentElement; 
+            const themeBtn = document.getElementById('themeBtn');
+            if (body.getAttribute('data-theme') === 'dark') { 
+                body.removeAttribute('data-theme'); 
+                themeBtn.textContent = '🌙'; localStorage.setItem('theme', 'light'); 
+            } else { 
+                body.setAttribute('data-theme', 'dark'); 
+                themeBtn.textContent = '☀️'; localStorage.setItem('theme', 'dark'); 
+            }
+            if (lastStatsData.length > 0) renderChart(lastStatsData); 
+        }
+        
+        if (localStorage.getItem('theme') === 'dark') { 
+            document.documentElement.setAttribute('data-theme', 'dark'); 
+            document.getElementById('themeBtn').textContent = '☀️'; 
+        }
+
+        function switchTab(tabId, btnElement, groupClass) {
+            document.querySelectorAll(`.tab-content.${groupClass}`).forEach(el => el.classList.remove('active'));
+            const btnGroup = btnElement.parentElement.querySelectorAll('.segment-btn');
+            btnGroup.forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        async function login() {
+            const loginVal = document.getElementById('loginInput').value.trim();
+            const passVal = document.getElementById('passwordInput').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = '';
+
+            try {
+                const res = await fetch('http://localhost:5201/api/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login: loginVal, password: passVal })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    currentUserId = data.id; currentUserRole = data.role; currentUserName = data.name;
+                    document.getElementById('loginSection').style.display = 'none';
+
+                    if (currentUserRole === 'Boss' || currentUserRole === 'Admin') {
+                        document.getElementById('bossDashboard').style.display = 'block';
+                        document.getElementById('panelTitle').textContent = t('panelTitleMsg');
+                        
+                        // Персонализация контекста
+                        let displayRole = currentUserRole === 'Boss' ? 'Руководитель' : 'Администратор';
+                        let displayName = currentUserName;
+                        if(currentUserRole === 'Boss' && loginVal === 'boss') displayName = 'Захар'; // override
+
+                        document.getElementById('welcomeMessage').textContent = `👤 ${displayName} | 🛡️ ${displayRole}`;
+                        fetchStats(); fetchMeetings();
+                    } else {
+                        document.getElementById('employeeDashboard').style.display = 'block';
+                        fetchEmployeeProfile(); fetchMeetings();
+                    }
+                } else { errorDiv.textContent = t('errAuth'); }
+            } catch (e) { errorDiv.textContent = t('errConn'); }
+        }
+
+        function logout() {
+            currentUserId = null; currentUserRole = null; currentUserName = null; lastStatsData = [];
+            if(prodChart) { prodChart.destroy(); prodChart = null; }
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('bossDashboard').style.display = 'none';
+            document.getElementById('employeeDashboard').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        async function fetchMeetings() {
+            const listBoss = document.getElementById('meetingListBoss');
+            const listEmp = document.getElementById('meetingListEmp');
+            try {
+                const res = await fetch('http://localhost:5201/api/meetings');
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                const html = data.length === 0 
+                    ? `<li class="empty-state">${t('noMeetings')}</li>` 
+                    : data.map(m => `<li><span class="meeting-time">${new Date(m.time).toLocaleString(getLocaleStr(), {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'})}</span> <span class="meeting-topic">${m.topic}</span></li>`).join('');
+                listBoss.innerHTML = html; listEmp.innerHTML = html;
+            } catch (error) { listBoss.innerHTML = `<li class="empty-state error">${t('errConn')}</li>`; listEmp.innerHTML = `<li class="empty-state error">${t('errConn')}</li>`; }
+        }
+
+        async function fetchStats() {
+            const tableBody = document.getElementById('tableBody');
+            try {
+                tableBody.innerHTML = `<tr><td colspan="2" class="empty-state">${t('loading')}</td></tr>`;
+                const res = await fetch('http://localhost:5201/api/stats');
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                lastStatsData = data; 
+                
+                if (data.length === 0) { 
+                    tableBody.innerHTML = `<tr><td colspan="2" class="empty-state">${t('noData')}</td></tr>`; 
+                    if(prodChart) prodChart.destroy(); return; 
+                }
+                tableBody.innerHTML = data.map(item => `<tr><td>${item.name}</td><td><b>${item.taskCount}</b></td></tr>`).join('');
+                renderChart(data);
+            } catch (e) { tableBody.innerHTML = `<tr><td colspan="2" class="empty-state error">${t('errConn')}</td></tr>`; }
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('productivityChart');
+            if (!ctx) return;
+            if (prodChart) prodChart.destroy();
+
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#a1a1aa' : '#64748b';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+            prodChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(item => item.name.split(' ')[0]),
+                    datasets: [{
+                        label: t('chartLabel'),
+                        data: data.map(item => item.taskCount),
+                        backgroundColor: isDark ? 'rgba(129, 140, 248, 0.8)' : 'rgba(99, 102, 241, 0.8)',
+                        hoverBackgroundColor: isDark ? '#818cf8' : '#6366f1',
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { cornerRadius: 8, padding: 12 } },
+                    scales: {
+                        y: { beginAtZero: true, border: {display: false}, ticks: { color: textColor, stepSize: 1, font: { family: 'Plus Jakarta Sans' } }, grid: { color: gridColor } },
+                        x: { border: {display: false}, ticks: { color: textColor, font: { family: 'Plus Jakarta Sans' } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        async function fetchEmployeeProfile() {
+            const infoBox = document.getElementById('employeeInfo');
+            const taskBody = document.getElementById('employeeTaskBody');
+            try {
+                const res = await fetch(`http://localhost:5201/api/employee/${currentUserId}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                
+                infoBox.innerHTML = `👤 <b>${data.name}</b> &nbsp;|&nbsp; 💼 ${data.role} &nbsp;|&nbsp; 💵 ${data.salary} ₽`;
+                
+                if (data.tasks.length === 0) { taskBody.innerHTML = `<tr><td colspan="2" class="empty-state">${t('noData')}</td></tr>`; return; }
+                
+                taskBody.innerHTML = data.tasks.map(t => {
+                    return `<tr>
+                        <td>${t.title}</td>
+                        <td>
+                            <select class="status-select" onchange="changeTaskStatus(${t.id}, this.value)">
+                                <option value="To Do" ${t.status === 'To Do' ? 'selected' : ''}>To Do</option>
+                                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="Done" ${t.status === 'Done' ? 'selected' : ''}>Done</option>
+                            </select>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } catch (e) { infoBox.textContent = t('errConn'); }
+        }
+
+        async function changeTaskStatus(taskId, newStatus) {
+            try { await fetch('http://localhost:5201/api/update-task-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taskId: taskId, newStatus: newStatus }) }); } catch(e) {}
+        }
+
+        async function assignTask() {
+            const title = document.getElementById('newTaskTitle').value, empId = document.getElementById('newTaskEmpId').value, msgDiv = document.getElementById('taskMessage');
+            if (!title || !empId) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errFill'); return; }
+            try {
+                const res = await fetch('http://localhost:5201/api/create-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title, assigneeId: parseInt(empId) }) });
+                const result = await res.json();
+                msgDiv.className = res.ok ? 'msg success' : 'msg error'; msgDiv.textContent = result.message;
+                if(res.ok) { document.getElementById('newTaskTitle').value = ''; document.getElementById('newTaskEmpId').value = ''; }
+            } catch (e) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errConn'); }
+        }
+
+        async function updateSalary() {
+            const empId = document.getElementById('salaryEmpId').value, newSalary = document.getElementById('salaryAmount').value, msgDiv = document.getElementById('salaryMessage');
+            if (!empId || !newSalary) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errFill'); return; }
+            try {
+                const res = await fetch('http://localhost:5201/api/update-salary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employeeId: parseInt(empId), newSalary: parseFloat(newSalary) }) });
+                const result = await res.json();
+                msgDiv.className = res.ok ? 'msg success' : 'msg error'; msgDiv.textContent = result.message;
+                if(res.ok) { document.getElementById('salaryEmpId').value = ''; document.getElementById('salaryAmount').value = ''; }
+            } catch (e) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errConn'); }
+        }
+
+        async function createMeeting() {
+            const topic = document.getElementById('meetingTopic').value, time = document.getElementById('meetingTime').value, msgDiv = document.getElementById('meetingMessage');
+            if (!topic || !time) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errFill'); return; }
+            try {
+                const res = await fetch('http://localhost:5201/api/create-meeting', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topic, meetingTime: time, organizerId: currentUserId }) });
+                const result = await res.json();
+                msgDiv.className = res.ok ? 'msg success' : 'msg error'; msgDiv.textContent = result.message;
+                if(res.ok) { document.getElementById('meetingTopic').value = ''; document.getElementById('meetingTime').value = ''; fetchMeetings(); }
+            } catch (e) { msgDiv.className = 'msg error'; msgDiv.textContent = t('errConn'); }
+        }
+    </script>
+</body>
+</html>

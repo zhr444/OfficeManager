@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "ikyi2V5bdac=",
+  "success": true,
+  "projectFilePath": "D:\\project\\august\\OfficeManager\\OfficeApi\\OfficeApi.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Admin\\.nuget\\packages\\npgsql\\10.0.3\\npgsql.10.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

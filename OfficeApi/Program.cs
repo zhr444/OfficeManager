@@ -11,7 +11,7 @@ var app = builder.Build();
 app.UseCors();
 
 // ВНИМАНИЕ: впиши свой пароль от PostgreSQL!
-string connString = "Host=localhost;Username=postgres;Password=49275651;Database=office_db";
+string connString = "Host=localhost;Username=postgres;Password=YOUR_PASSWORD;Database=office_db";
 
 // 1. Авторизация
 app.MapPost("/api/login", (LoginRequestModel req) =>

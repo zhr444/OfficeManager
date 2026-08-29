@@ -8,7 +8,7 @@ namespace OfficeManager
         static void Main(string[] args)
         {
             // Не забудь вписать свой реальный пароль!
-            string connectionString = "Host=localhost;Username=postgres;Password=49275651;Database=office_db";
+            string connectionString = "Host=localhost;Username=postgres;Password=YOUR_PASSWORD;Database=office_db";
 
             try
             {
